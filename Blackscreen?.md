@@ -1,0 +1,3 @@
+When starting fensterchef for the first time, a blackscreen greets you. Use Super+Return to start up a terminal.
+
+When starting fensterchef for the first, there is most probably a blackscreen to greet you. Use Mod4+Return (Mod4 is likely the Windows key or Super_L) to start a terminal. You need to either have the TERMINAL environment variable configured to a terminal emulator or xterm starts up. The terminal window will open within a frame as a tiling window.
