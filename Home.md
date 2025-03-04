@@ -11,4 +11,3 @@ This wiki is meant to teach _fensterchef_, its intricacies and features.
 3. Frames and tiling
 4. Floating windows
 5. Configuration
-6. Understanding the source code
