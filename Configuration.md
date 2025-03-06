@@ -2,10 +2,18 @@
 
 You can configure _fensterchef_ through the default configuration file in `~/.config/fensterchef/fensterchef.config`.
 
+You may also specify the path of this file through the program option `--config FILE`.
+
 ### Default configuration file
 
 This is the default configuration file layed out:
 ```
+[general]
+overlap-percentage 80
+
+[startup]
+# No startup programs
+
 [tiling]
 auto-remove-void false
 auto-fill-void true
@@ -21,7 +29,7 @@ inner 0
 outer 0
 
 [notification]
-duration 3
+duration 2
 padding 6
 border-color #000000
 border-size 1
@@ -55,18 +63,14 @@ Space toggle-focus
 f toggle-fullscreen
 v split-horizontally
 s split-vertically
-k move-up
-h move-left
-l move-right
-j move-down
+k focus-up
+h focus-left
+l focus-right
+j focus-down
 Shift+k exchange-up
 Shift+h exchange-left
 Shift+l exchange-right
 Shift+j exchange-down
-k move-up
-h move-left
-l move-right
-j move-down
 w show-window-list
 Return run [ -n "$TERMINAL" ] && "$TERMINAL" || xterm
 ```
@@ -83,6 +87,8 @@ Note that strings are never put into quotes, they simply go from the start to
 the end of the line or the next semicolon.
 
 Generally the syntax for variables under sections is `name value`.
+
+Upper case and lower case is ignored. The exception is for strings.
 
 ### Data types
 
@@ -126,11 +132,11 @@ Look at this example:
 
 ```
 [keyboard]
-Mod4+Shift+v split-vertically ; move-right
+Mod4+Shift+v split-vertically ; focus-right
 ```
 
 This will split the current frame and move to the right frame (the default is to always start on the left).  
-Notice the three parts, first comes `Shift`, then (separated by `+`) comes the key symbol `v` and then the actions separated by `;`.  
+Notice the three parts, first comes `Mod4+Shift`, then (separated by `+`) comes the key symbol `v` and then the actions separated by `;`.  
 The key symbol can also be a modifier itself which makes it possible to bind the `Shift` key or similar.
 
 Another example:
@@ -142,6 +148,44 @@ LeftButton --transparent focus-window
 This focuse the pressed window but also sends the button event to the pressed window.
 
 ### Sections
+
+### \[General\]
+
+Configure general and miscallenous things.
+
+#### overlap-percentage _integer_ (default: 80)
+
+This defines what it means for a floating window to _cover_ a monitor.
+The default is 80%, meaning a window _covers_ a monitor when it intersects at least 80% of the monitor.
+
+This is only used when moving from a frame to a frame on another monitor.
+When there is such window there, it will be focused.
+
+For example, set this to 101 to completely disable this effect or 0 to consider all floating windows to cover a monitor.
+The second example is not recommend as even windows that do not cover the monitor are considered overlapping then.
+A third sensible value is 100 so that this effect only occurs for fullscreen windows.
+
+### \[Startup\]
+
+Set actions to run when fensterchef starts.
+There is no special values here, just write the actions, for example:
+```
+[startup]
+run xterm
+```
+
+This is no place to make a starting window layout sadly, for instance:
+```
+[startup]
+split-horizontally
+run xterm
+focus-right
+run firefox
+```
+
+This does not work! Yes, the frame is split horizontally and xterm as well
+as firefox open but they will now most likely be _both_ in the right frame or
+more precisely the one that was slower to open.
 
 ### \[Tiling\]
 
@@ -190,11 +234,18 @@ This is the color of the border when a window is focused.
 
 Control the gaps between tiling windows.
 
-#### inner _integer_ (default: `0`)
+#### inner _integer_ _integer_ _integer_ _integer_  (default: `0`)
 
 The inner gaps are applied to the space in between frames, setting this to _1_ for example would mean that there is a 1 pixel gap between all frames.
 
-#### outer _integer_ (default: `0`)
+You may supply a single integer, two integers or four, here is how these case are handled:
+- `4` -> `4 4 4 4`
+- `1 2` -> `1 2 1 2`
+- `3 4 5 6` -> `3 4 5 6`
+
+The integers express the width of the gaps in pixels of the left, top, right, bottom respectively.
+
+#### outer _integer_ _integer_ _integer_ _integer_ (default: `0`)
 
 The outer gaps are applied where the frames touch the monitor they are inside of,
 setting this to _3_ for example would mean there is a 3 pixel gap at the edges of the monitors.
@@ -343,19 +394,19 @@ e resize-by 10 10 10 10
 Shift+e resize-by -10 -10 -10 -10
 ```
 
-### move-up
+### focus-up
 
 Move from the currently selected frame to the one above it.
 
-### move-left
+### focus-left
 
 Move from the currently selected frame to the one left of it.
 
-### move-right
+### focus-right
 
 Move from the currently selected frame to the one right of it.
 
-### move-down
+### focus-down
 
 Move from the currently selected frame to the one below it.
 
